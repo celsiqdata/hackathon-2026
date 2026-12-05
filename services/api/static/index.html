@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f4eb" />
+    <title>Moya | Personal Check-in</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <div id="weather-decoy" class="decoy-screen" hidden>
+      <header class="decoy-header"><span class="sun-mark" aria-hidden="true">S</span><span>Local weather</span></header>
+      <main class="weather-content">
+        <p class="eyebrow">SOWETO, GAUTENG</p>
+        <h1>22<span>°</span></h1>
+        <p class="weather-condition">Partly cloudy</p>
+        <div class="weather-range"><span>H 25°</span><span>L 14°</span></div>
+        <p class="weather-note">A mild afternoon. Light wind from the south.</p>
+      </main>
+      <footer class="decoy-footer">Updated just now</footer>
+    </div>
+
+    <div id="app-shell" class="app-shell">
+      <aside class="side-rail">
+        <a class="wordmark" href="/" aria-label="Moya home">
+          <span class="brand-symbol" id="brand-trigger" aria-hidden="true">m</span>
+          <span>moya</span>
+        </a>
+        <p class="rail-caption">PERSONAL SUPPORT</p>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-link is-active" data-view="checkin" type="button"><span class="nav-icon">01</span>My check-in</button>
+          <button class="nav-link" data-view="response" type="button"><span class="nav-icon">02</span>Response desk</button>
+          <button class="nav-link" data-view="support" type="button"><span class="nav-icon">03</span>Support console</button>
+        </nav>
+        <div class="rail-bottom">
+          <span class="demo-indicator"><span></span> DEMO ENVIRONMENT</span>
+          <p>Prototype dispatch is simulated. No live emergency services are contacted.</p>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="mobile-brand"><span class="brand-symbol">m</span><span>moya</span></div>
+          <div class="connection-state"><span class="connection-dot"></span><span>Private session</span></div>
+          <button id="quick-exit" class="quick-exit" type="button" title="Quick exit" aria-label="Quick exit">Leave</button>
+        </header>
+        <nav class="mobile-nav" aria-label="Mobile navigation">
+          <button class="nav-link is-active" data-view="checkin" type="button">Check-in</button>
+          <button class="nav-link" data-view="response" type="button">Response</button>
+          <button class="nav-link" data-view="support" type="button">Support</button>
+        </nav>
+
+        <section id="checkin-view" class="view-panel">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">YOUR SPACE / <span id="current-date"></span></p>
+              <h1>A moment for yourself.</h1>
+              <p class="lede">A quiet place to check in and find support when you need it.</p>
+            </div>
+            <div class="weather-chip"><span class="weather-chip-icon" aria-hidden="true">○</span><span><b>22°</b><small>Soweto</small></span></div>
+          </div>
+
+          <div class="content-grid">
+            <section class="checkin-column" aria-labelledby="checkin-title">
+              <div class="checkin-panel">
+                <div class="panel-kicker"><span class="kicker-line"></span> PRIVATE CHECK-IN</div>
+                <h2 id="checkin-title">How are things right now?</h2>
+                <p class="panel-copy">Your answer stays on this device unless you ask for support.</p>
+                <div class="feeling-options" role="group" aria-label="Choose how you are feeling">
+                  <button class="feeling-option is-selected" type="button" aria-pressed="true"><span class="feeling-face">:)</span><span>Okay</span></button>
+                  <button class="feeling-option" type="button" aria-pressed="false"><span class="feeling-face">:|</span><span>Unsure</span></button>
+                  <button class="feeling-option" type="button" aria-pressed="false"><span class="feeling-face">:(</span><span>Not okay</span></button>
+                </div>
+                <button id="checkin-button" class="button button-primary" type="button">Save private check-in <span aria-hidden="true">→</span></button>
+                <p id="checkin-message" class="inline-message" aria-live="polite"></p>
+              </div>
+
+              <details class="prototype-controls" open>
+                <summary><span>Prototype trigger controls</span><span class="demo-tag">DEMO</span></summary>
+                <p class="controls-hint">These test controls create a simulated alert only.</p>
+                <div class="trigger-list">
+                  <button id="triple-trigger" class="trigger-row" type="button"><span class="trigger-symbol">×3</span><span><b>Power-button sequence</b><small>Tap this control three times quickly, or press P three times.</small></span><span class="trigger-arrow">→</span></button>
+                  <button id="shake-trigger" class="trigger-row" type="button"><span class="trigger-symbol">~</span><span><b>Shake trigger</b><small id="shake-help">Enable motion detection on this device.</small></span><span class="trigger-arrow">→</span></button>
+                  <form id="pin-form" class="pin-row"><label for="decoy-pin"><span class="trigger-symbol">#</span><span><b>Private access code</b><small>Enter the demo code to send a quiet test alert.</small></span></label><div class="pin-input-wrap"><input id="decoy-pin" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Private access code" placeholder="••••" /><button type="submit" aria-label="Submit access code">→</button></div></form>
+                </div>
+              </details>
+            </section>
+
+            <aside class="side-column">
+              <section class="support-note">
+                <p class="eyebrow">WHEN YOU'RE READY</p>
+                <h2>Support can start with one small step.</h2>
+                <p>Explore a safe place, speak with someone, or request help without explaining everything at once.</p>
+                <button id="request-help" class="text-action" type="button">Request a quiet check-in <span aria-hidden="true">↗</span></button>
+              </section>
+              <section class="privacy-note">
+                <span class="privacy-mark" aria-hidden="true">i</span>
+                <div><b>Your privacy matters</b><p>This prototype uses a synthetic Client File Number and demo locations. Do not enter real personal information.</p></div>
+              </section>
+            </aside>
+          </div>
+          <p id="alert-status" class="alert-status" aria-live="polite"></p>
+        </section>
+
+        <section id="response-view" class="view-panel" hidden>
+          <div class="page-heading response-heading">
+            <div><p class="eyebrow">OPERATIONS / SIMULATED FEED</p><h1>Response desk</h1><p class="lede">Review incoming prototype alerts and update their status.</p></div>
+            <button id="refresh-alerts" class="button button-outline" type="button"><span aria-hidden="true">↻</span> Refresh feed</button>
+          </div>
+          <div class="feed-toolbar"><span><span class="live-dot"></span> Mock dispatch feed</span><span id="alert-count">0 alerts</span></div>
+          <div id="alert-feed" class="alert-feed" aria-live="polite"></div>
+        </section>
+
+        <section id="support-view" class="view-panel" hidden>
+          <div class="page-heading response-heading">
+            <div><p class="eyebrow">PARTNER OPERATIONS / DEMO DATA</p><h1>Support console</h1><p class="lede">Record a statement, flag needs, and review live demo capacity.</p></div>
+            <button id="refresh-support" class="button button-outline" type="button"><span aria-hidden="true">↻</span> Refresh capacity</button>
+          </div>
+          <div class="support-console-grid">
+            <section class="console-panel" aria-labelledby="statement-title">
+              <p class="panel-kicker"><span class="kicker-line"></span> RESPONDER INTAKE</p>
+              <h2 id="statement-title">Incident statement</h2>
+              <form id="statement-form" class="statement-form">
+                <label>Client File Number<input name="client_file_number" value="SA-DEMO-1042" required minlength="3" maxlength="40" /></label>
+                <label>Responder name<input name="responder_name" value="Demo responder" required maxlength="80" /></label>
+                <label>Incident summary<textarea name="incident_summary" rows="3" required minlength="2" maxlength="2000" placeholder="Synthetic demo summary only"></textarea></label>
+                <fieldset><legend>Needs identified</legend>
+                  <label class="check-option"><input name="needs_safe_shelter" type="checkbox" /><span>Immediate safe shelter</span></label>
+                  <label class="check-option"><input name="needs_counseling" type="checkbox" /><span>Counseling support</span></label>
+                  <label class="check-option"><input name="legal_aid" type="checkbox" /><span>Legal aid</span></label>
+                  <label class="check-option"><input name="medical_followup" type="checkbox" /><span>Medical follow-up</span></label>
+                </fieldset>
+                <details class="location-fields"><summary>Demo service location</summary><div class="coordinate-fields"><label>Latitude<input name="latitude" type="number" step="any" value="-26.2678" min="-90" max="90" /></label><label>Longitude<input name="longitude" type="number" step="any" value="27.8585" min="-180" max="180" /></label></div><small>Coordinates are synthetic and used only to demonstrate nearby matching.</small></details>
+                <button class="button button-primary" type="submit">Save statement and match needs <span aria-hidden="true">→</span></button>
+              </form>
+              <div id="statement-result" class="statement-result" aria-live="polite"></div>
+            </section>
+            <div class="capacity-column">
+              <section class="console-panel">
+                <div class="console-panel-heading"><div><p class="panel-kicker"><span class="kicker-line"></span> VERIFIED DEMO RESOURCES</p><h2>Safe-house beds</h2></div><span class="demo-tag">LIVE COUNTS</span></div>
+                <div id="shelter-list" class="resource-list"></div>
+              </section>
+              <section class="console-panel">
+                <div class="console-panel-heading"><div><p class="panel-kicker"><span class="kicker-line"></span> APPOINTMENT INVENTORY</p><h2>Counseling slots</h2></div></div>
+                <div id="counseling-list" class="slot-list"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

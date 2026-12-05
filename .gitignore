@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+data/*.db
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Expo / React Native
+node_modules/
+.expo/
+*.expo/
+coverage/
+
+# Editors and OS
+.DS_Store
+.vscode/

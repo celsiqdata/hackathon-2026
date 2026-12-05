@@ -1,4 +1,130 @@
-# Hackathon-2026
+# Moya | Survivor Support Prototype
+
+Moya is a mobile-first prototype for discreet emergency alerts and coordinated survivor support in South Africa. The current working slice records a simulated SOS alert, formats mock dispatches for Neighborhood Watch, SAPS, and Emergency Medical Services, and shows the alert in a responder feed.
+
+> **Prototype only:** dispatches are simulated. This software does not contact real emergency services and is not suitable for real emergencies or survivor casework.
+
+## Current Build
+
+- Browser UI: plain HTML, CSS, and JavaScript, served by FastAPI; responsive for mobile and desktop.
+- Native survivor client: React Native + Expo + TypeScript in `apps/survivor-mobile`, reusing the same SOS API.
+- API: Python + FastAPI, versioned under `/api/v1`.
+- Local demo persistence: SQLite. The production direction remains PostgreSQL for concurrent reservations, auditability, and multi-organization data.
+- Browser and OS constraints mean a normal app cannot normally intercept power-button events on Android or iOS; both clients simulate the triple press.
+- Triggers: three quick taps on the trigger control, motion shake through browser `DeviceMotionEvent` or Expo Accelerometer, and demo decoy PIN `2580`.
+- Quick exit: the browser uses `window.location.replace`; the native client replaces its current screen with a neutral weather view.
+
+Only synthetic data and demo locations are used. Never configure real emergency recipients for this prototype.
+
+## Run Locally
+
+Requirements: Python 3.10 or later.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+uvicorn services.api.safehub.main:app --reload
+```
+
+Open <http://127.0.0.1:8000>. SQLite creates `data/safehub.db` automatically. Set `SAFEHUB_DB_PATH` to use a different local file. The motion trigger and geolocation require a secure browser context; localhost is treated as secure by modern browsers. If location permission is unavailable, the demo fallback location is used.
+
+## Run the Native App
+
+Keep the backend running. For a physical phone, bind the backend to the local network:
+
+```sh
+python3 -m uvicorn services.api.safehub.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Then start Expo in a second terminal:
+
+```sh
+cd apps/survivor-mobile
+cp .env.example .env
+npm install
+npx expo install expo-location expo-sensors
+npm start
+```
+
+Scan the Expo Go QR code on a phone on the same network, or press `a`/`i` to launch a simulator. The sample `.env` targets the Android emulator (`10.0.2.2`). Use `http://127.0.0.1:8000` for an iOS simulator or Expo web, and the computer's LAN IP for a physical phone. See [apps/survivor-mobile/README.md](apps/survivor-mobile/README.md) for network and trigger details.
+
+## Demo Walkthrough
+
+1. Open the check-in screen and use the prototype triple-press control three times quickly, press `P` three times, enable shake, or enter `2580` in the private access-code field.
+2. The browser or Expo app requests location where available, then posts a timestamp, synthetic Client File Number, status, trigger method, and GPS or fallback location.
+3. Open **Response desk**. Confirm the three dispatch records are marked `simulated`, then acknowledge or update the alert status.
+4. Open **Support console**, submit a synthetic statement with shelter and counseling needs, and review the reserved bed, booked slot, and simulated provider notices. Adjust bed counts to test no-match behavior.
+5. Select **Leave** or press `Escape` to switch to the neutral weather view.
+
+The alert feed is an operational demo, not an authenticated responder console. Do not enter real names, case details, locations, or contact information.
+
+## API Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/v1/health` | Prototype health and simulation mode. |
+| `POST` | `/api/v1/emergency-alerts` | Validate, persist, and mock-dispatch an SOS alert. |
+| `GET` | `/api/v1/emergency-alerts` | Read the responder alert feed. |
+| `PATCH` | `/api/v1/emergency-alerts/{alert_id}` | Update an alert to `acknowledged`, `responding`, or `resolved`. |
+| `POST` | `/api/v1/client-files/{client_file_number}/statements` | Save structured needs and automatically attempt shelter/counseling matching. |
+| `GET` | `/api/v1/resources/shelters` | Read demo shelter verification and live bed counts. |
+| `PATCH` | `/api/v1/resources/shelters/{shelter_id}/availability` | Update a demo shelter's available bed count. |
+| `GET` | `/api/v1/resources/counseling/slots` | Read demo appointment slots and booking status. |
+| `GET` | `/api/v1/client-files/{client_file_number}/referrals` | Read referral outcomes for the synthetic Client File Number. |
+
+Request and response details are in [docs/api-contract.md](docs/api-contract.md). The API documentation describes future role-scoped authorization; the current prototype does not implement authentication.
+
+## Architecture and Team Split
+
+- **Thapelo, Module 1:** FastAPI, persistence, dispatch adapters, resource matching and booking engine.
+- **Boitumelo, Module 2:** survivor mobile experience, SOS triggers, location handling and quick exit.
+- **Sonwabiso, Module 3:** responder feed, statement intake, NGO console and capacity management.
+
+Keep work in each module’s directory and coordinate contract changes in `docs/api-contract.md` before integrating. The current app lives in `services/api/safehub` and `services/api/static`; later slices can add the separate client apps without changing the alert API.
+
+## Stack and Trade-offs
+
+- FastAPI keeps the demo API small and exposes OpenAPI automatically.
+- SQLite removes local database setup for the hackathon slice; PostgreSQL is the planned shared environment. Bed and counseling reservations must use database transactions and uniqueness/availability constraints before being enabled.
+- Plain browser assets support quick demos; Expo gives the survivor client native location and accelerometer APIs. The responder/support console remains browser-based.
+- Dispatch adapters are intentionally mock-only. Real WhatsApp, SAPS, or medical dispatch requires authorized integration agreements, credentials, operational safeguards, and testing outside this prototype.
+
+## POPIA and Safety Notes
+
+Use data minimization, explicit purpose and consent, role-scoped access, encrypted transport/storage, limited retention, and auditable access before handling real cases. Separate identity from operational case identifiers and exclude personal details from logs and analytics. These are engineering goals, not a claim that the prototype is POPIA-compliant. The Client File Number in the demo is synthetic. Browser quick exit changes the visible page but does not erase server records, browser caches, screenshots, or network history.
+
+## Hackathon Pitch Outline
+
+1. **Problem:** a person in danger may not be able to make a visible call, and responders lack a shared handoff.
+2. **Demo:** trigger a simulated SOS, show the three mock dispatch receipts, acknowledge it in the responder feed, then quick-exit.
+3. **Support flow:** submit a responder statement and route shelter/counseling needs to verified demo capacity.
+4. **Takeaway:** one consent-aware workflow can connect discreet access, response, and follow-up; production use depends on verified partners, privacy controls, and real operational integrations.
+
+See [docs/architecture.md](docs/architecture.md), [docs/api-contract.md](docs/api-contract.md), and [docs/pitch-outline.md](docs/pitch-outline.md).
+
+## Delivery Stages
+
+- **Stage 1:** Architecture, API principles, and collaboration baseline.
+- **Stage 2:** SOS alert, simulated dispatch, and native Expo client (in progress).
+- **Stage 3:** Responder statement and structured needs triage (prototype implemented).
+- **Stage 4:** Verified shelter capacity and transactional bed matching (prototype implemented).
+- **Stage 5:** Counseling slot matching and booking (prototype implemented).
+- **Stage 6:** Authentication, consent, and role-based access.
+- **Stage 7:** Offline handover and anonymized reporting.
+- **Stage 8:** Partner integration, security review, and deployment readiness.
+
+## Tests
+
+```sh
+python3 -m pytest -q
+python3 -m unittest discover -s tests -v
+cd apps/survivor-mobile && npx tsc --noEmit
+```
+
+---
+
+## Hackathon-2026
 ### **PARTICIPANT AGREEMENT, IP ASSIGNMENT & TERMS OF PARTICIPATION**
 
 **Event:** 16 Days of Activism Technology Hackathon
@@ -102,3 +228,5 @@ By registering for, signing into, or participating in the 16 Days of Activism Te
 > **ID / Student Number:** ____________________
 > **Signature:** ____________________________
 > **Date:** 5 December 2026
+
+---
